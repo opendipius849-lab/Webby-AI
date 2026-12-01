@@ -1,77 +1,503 @@
 @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&');
-*{box-sizing:border-box}
-body{margin:0;background:#071226;color:#e8f0ff;font-family:'DM Sans',sans-serif}
-.layout{min-height:100vh;display:flex}
-.side{width:252px;flex-shrink:0;background:#081329;border-right:1px solid #1b2b49;padding:18px 13px;display:flex;flex-direction:column}
-.brand{font:600 20px 'Space Grotesk';display:flex;align-items:center;gap:10px;padding:5px 10px 23px}
-.brand b{color:#68a8ff}
-.logo{width:32px;height:32px;border-radius:10px;background:linear-gradient(140deg,#287dff,#865aff);display:inline-grid;place-items:center;color:white}
-.new{background:#112648;border:1px solid #24436c;color:#deebff;border-radius:10px;padding:12px;text-align:left;margin:0 3px 22px}
-.side label{font-size:10px;letter-spacing:1.5px;color:#7085a4;padding:0 11px 8px}
-.tool{border:1px solid transparent;background:transparent;color:#91a5c5;padding:10px;display:flex;gap:11px;align-items:center;text-align:left;border-radius:10px;margin:2px 0}
-.tool.selected{background:#112748;border-color:#23416b;color:#e7f0ff}
-.ti{background:#122642;color:#85b5ff;border-radius:8px;width:30px;height:30px;display:grid;place-items:center}
-.tool b,.tool small{display:block}
-.tool b{font-size:12px}
-.tool small{font-size:10px;color:#7589a8;margin-top:3px}
-.recent{margin-top:23px}
-.empty{color:#667b98;padding:5px 11px;font-size:11px}
-.hist{background:none;border:0;color:#8094b3;text-align:left;padding:10px;font-size:11px}
-.profile{margin-top:auto;border-top:1px solid #1a2b48;padding:13px 6px 2px;display:flex;align-items:center;gap:10px}
-.profile i{font-style:normal;width:32px;height:32px;border-radius:50%;background:#203b62;display:grid;place-items:center;color:#a6c8ff}
-.profile b,.profile small{display:block;font-size:11px}
-.profile small{color:#7388a7;margin-top:3px}
-.more{margin-left:auto;color:#8194b1}
-main{flex:1;min-width:0;display:flex;flex-direction:column}
-header{height:64px;border-bottom:1px solid #182a47;display:flex;justify-content:flex-end;align-items:center;padding:0 25px;gap:15px}
-.ready{font-size:11px;color:#91a5c5}
-.ready i{display:inline-block;background:#48d6a0;width:7px;height:7px;border-radius:50%;margin-right:6px}
-.help{background:#0e1e38;border:1px solid #233b60;color:#a7bcda;border-radius:9px;padding:8px 14px}
-.mobilebrand{display:none}
-.chat{flex:1;min-height:calc(100vh - 64px);display:flex;flex-direction:column;justify-content:center;align-items:center;padding:26px 20px 15px}
-.welcome{width:min(680px,100%);text-align:center;margin:auto}
-.biglogo{width:52px;height:52px;border-radius:17px;margin:0 auto 18px;display:grid;place-items:center;background:linear-gradient(135deg,#2b7aff,#8859ff);font-size:24px;box-shadow:0 0 35px #427fff33}
-.welcome h1{font:600 clamp(27px,4vw,38px) 'Space Grotesk';letter-spacing:-1px;margin:0 0 10px}
-.welcome em{font-style:normal;color:#78aaff}
-.welcome p{font-size:13px;color:#8fa4c4;margin:0 0 26px}
-.cards{display:grid;grid-template-columns:1fr 1fr;gap:10px;max-width:580px;margin:auto}
-.cards button{display:flex;align-items:center;gap:10px;text-align:left;background:#0b1931;border:1px solid #1e3454;border-radius:12px;color:#e0ecff;padding:13px}
-.cards button:hover{border-color:#4774b5}
-.cards button>span{color:#83b4ff;font-size:18px}
-.cards b,.cards small{display:block}
-.cards b{font-size:12px}
-.cards small{font-size:10px;color:#7f93b2;margin-top:4px}
-.cards i{margin-left:auto;color:#718ab0;font-style:normal}
-.compose{width:min(760px,100%);margin:25px auto 0;border:1px solid #273e62;background:#0c1b34;border-radius:17px;padding:12px 13px 10px;box-shadow:0 10px 40px #0002}
-.tooltag{display:inline-block;background:#142b4c;border:1px solid #24436e;border-radius:7px;padding:6px 9px;color:#a8c2ed;font-size:10px}
-.compose textarea{width:100%;background:none;border:0;outline:none;resize:vertical;color:#e8f1ff;font:14px 'DM Sans';min-height:55px;padding:12px 5px 8px}
-.compose textarea::placeholder{color:#7489a8}
-.bottom{display:flex;align-items:center;gap:9px}
-.bottom small{color:#647c9d;font-size:10px}
-.add{width:30px;height:30px;border:1px solid #294365;background:#112442;color:#a9c4ed;border-radius:50%;font-size:18px}
-.send{margin-left:auto;border:0;width:34px;height:34px;border-radius:10px;background:linear-gradient(135deg,#3d85ff,#795bfa);color:white;font-size:22px;font-weight:bold}
-.footnote{font-size:10px;color:#5f7494;margin:12px auto 0}
-.notice{width:min(760px,100%);background:#112746;border:1px solid #25466f;color:#b9d2ff;border-radius:9px;padding:10px;margin:9px auto 0;font-size:11px}
-.conversation{width:min(760px,100%);margin:auto}
-.bubble{max-width:80%;margin:0 0 24px auto;background:#132748;border:1px solid #234066;padding:13px 16px;border-radius:15px 15px 5px 15px;font-size:13px}
-.response{display:flex;gap:11px;font-size:13px;line-height:1.55}
-.response p{color:#9eb2d0}
-.demo{background:#0c1b34;border:1px solid #273f63;border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:4px;color:#8db8ff}
-.demo small{font-size:11px;color:#8297b5}
-@media(max-width:650px){
-.side{display:none}
-.mobilebrand{display:flex;align-items:center;gap:8px;font:600 14px 'Space Grotesk'}
-.mobilebrand .logo{width:29px;height:29px;border-radius:9px}
-header{height:58px;justify-content:space-between;padding:0 14px}
-.chat{min-height:calc(100vh - 58px);padding:18px 13px 12px}
-.welcome h1{font-size:27px}
-.welcome p{font-size:12px;line-height:1.5}
-.cards{grid-template-columns:1fr;gap:8px}
-.cards button{padding:11px 13px}
-.cards small{font-size:10px}
-.compose{margin-top:21px}
-.compose textarea{font-size:13px}
-.bottom small{display:none}
-.footnote{font-size:9px}
-.ready{font-size:10px}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: #071226;
+  color: #e8f0ff;
+  font-family: 'DM Sans', sans-serif;
+}
+
+.layout {
+  min-height: 100vh;
+  display: flex;
+}
+
+.side {
+  width: 252px;
+  flex-shrink: 0;
+  background: #081329;
+  border-right: 1px solid #1b2b49;
+  padding: 18px 13px;
+  display: flex;
+  flex-direction: column;
+}
+
+.brand {
+  font: 600 20px 'Space Grotesk';
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 5px 10px 23px;
+}
+
+.brand b {
+  color: #68a8ff;
+}
+
+.logo {
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  background: linear-gradient(140deg, #287dff, #865aff);
+  display: inline-grid;
+  place-items: center;
+  color: white;
+}
+
+.new {
+  background: #112648;
+  border: 1px solid #24436c;
+  color: #deebff;
+  border-radius: 10px;
+  padding: 12px;
+  text-align: left;
+  margin: 0 3px 22px;
+}
+
+.side label {
+  font-size: 10px;
+  letter-spacing: 1.5px;
+  color: #7085a4;
+  padding: 0 11px 8px;
+}
+
+.tool {
+  border: 1px solid transparent;
+  background: transparent;
+  color: #91a5c5;
+  padding: 10px;
+  display: flex;
+  gap: 11px;
+  align-items: center;
+  text-align: left;
+  border-radius: 10px;
+  margin: 2px 0;
+}
+
+.tool.selected {
+  background: #112748;
+  border-color: #23416b;
+  color: #e7f0ff;
+}
+
+.ti {
+  background: #122642;
+  color: #85b5ff;
+  border-radius: 8px;
+  width: 30px;
+  height: 30px;
+  display: grid;
+  place-items: center;
+}
+
+.tool b,
+.tool small {
+  display: block;
+}
+
+.tool b {
+  font-size: 12px;
+}
+
+.tool small {
+  font-size: 10px;
+  color: #7589a8;
+  margin-top: 3px;
+}
+
+.recent {
+  margin-top: 23px;
+}
+
+.empty {
+  color: #667b98;
+  padding: 5px 11px;
+  font-size: 11px;
+}
+
+.hist {
+  background: none;
+  border: 0;
+  color: #8094b3;
+  text-align: left;
+  padding: 10px;
+  font-size: 11px;
+}
+
+.profile {
+  margin-top: auto;
+  border-top: 1px solid #1a2b48;
+  padding: 13px 6px 2px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.profile i {
+  font-style: normal;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: #203b62;
+  display: grid;
+  place-items: center;
+  color: #a6c8ff;
+}
+
+.profile b,
+.profile small {
+  display: block;
+  font-size: 11px;
+}
+
+.profile small {
+  color: #7388a7;
+  margin-top: 3px;
+}
+
+.more {
+  margin-left: auto;
+  color: #8194b1;
+}
+
+main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+header {
+  height: 64px;
+  border-bottom: 1px solid #182a47;
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  padding: 0 25px;
+  gap: 15px;
+}
+
+.ready {
+  font-size: 11px;
+  color: #91a5c5;
+}
+
+.ready i {
+  display: inline-block;
+  background: #48d6a0;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  margin-right: 6px;
+}
+
+.help {
+  background: #0e1e38;
+  border: 1px solid #233b60;
+  color: #a7bcda;
+  border-radius: 9px;
+  padding: 8px 14px;
+}
+
+.mobilebrand {
+  display: none;
+}
+
+.chat {
+  flex: 1;
+  min-height: calc(100vh - 64px);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  padding: 26px 20px 15px;
+}
+
+.welcome {
+  width: min(680px, 100%);
+  text-align: center;
+  margin: auto;
+}
+
+.biglogo {
+  width: 52px;
+  height: 52px;
+  border-radius: 17px;
+  margin: 0 auto 18px;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(135deg, #2b7aff, #8859ff);
+  font-size: 24px;
+  box-shadow: 0 0 35px #427fff33;
+}
+
+.welcome h1 {
+  font: 600 clamp(27px, 4vw, 38px) 'Space Grotesk';
+  letter-spacing: -1px;
+  margin: 0 0 10px;
+}
+
+.welcome em {
+  font-style: normal;
+  color: #78aaff;
+}
+
+.welcome p {
+  font-size: 13px;
+  color: #8fa4c4;
+  margin: 0 0 26px;
+}
+
+.cards {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  max-width: 580px;
+  margin: auto;
+}
+
+.cards button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-align: left;
+  background: #0b1931;
+  border: 1px solid #1e3454;
+  border-radius: 12px;
+  color: #e0ecff;
+  padding: 13px;
+}
+
+.cards button:hover {
+  border-color: #4774b5;
+}
+
+.cards button > span {
+  color: #83b4ff;
+  font-size: 18px;
+}
+
+.cards b,
+.cards small {
+  display: block;
+}
+
+.cards b {
+  font-size: 12px;
+}
+
+.cards small {
+  font-size: 10px;
+  color: #7f93b2;
+  margin-top: 4px;
+}
+
+.cards i {
+  margin-left: auto;
+  color: #718ab0;
+  font-style: normal;
+}
+
+.compose {
+  width: min(760px, 100%);
+  margin: 25px auto 0;
+  border: 1px solid #273e62;
+  background: #0c1b34;
+  border-radius: 17px;
+  padding: 12px 13px 10px;
+  box-shadow: 0 10px 40px #0002;
+}
+
+.tooltag {
+  display: inline-block;
+  background: #142b4c;
+  border: 1px solid #24436e;
+  border-radius: 7px;
+  padding: 6px 9px;
+  color: #a8c2ed;
+  font-size: 10px;
+}
+
+.compose textarea {
+  width: 100%;
+  background: none;
+  border: 0;
+  outline: none;
+  resize: vertical;
+  color: #e8f1ff;
+  font: 14px 'DM Sans';
+  min-height: 55px;
+  padding: 12px 5px 8px;
+}
+
+.compose textarea::placeholder {
+  color: #7489a8;
+}
+
+.bottom {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.bottom small {
+  color: #647c9d;
+  font-size: 10px;
+}
+
+.add {
+  width: 30px;
+  height: 30px;
+  border: 1px solid #294365;
+  background: #112442;
+  color: #a9c4ed;
+  border-radius: 50%;
+  font-size: 18px;
+}
+
+.send {
+  margin-left: auto;
+  border: 0;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, #3d85ff, #795bfa);
+  color: white;
+  font-size: 22px;
+  font-weight: bold;
+}
+
+.footnote {
+  font-size: 10px;
+  color: #5f7494;
+  margin: 12px auto 0;
+}
+
+.notice {
+  width: min(760px, 100%);
+  background: #112746;
+  border: 1px solid #25466f;
+  color: #b9d2ff;
+  border-radius: 9px;
+  padding: 10px;
+  margin: 9px auto 0;
+  font-size: 11px;
+}
+
+.conversation {
+  width: min(760px, 100%);
+  margin: auto;
+}
+
+.bubble {
+  max-width: 80%;
+  margin: 0 0 24px auto;
+  background: #132748;
+  border: 1px solid #234066;
+  padding: 13px 16px;
+  border-radius: 15px 15px 5px 15px;
+  font-size: 13px;
+}
+
+.response {
+  display: flex;
+  gap: 11px;
+  font-size: 13px;
+  line-height: 1.55;
+}
+
+.response p {
+  color: #9eb2d0;
+}
+
+.demo {
+  background: #0c1b34;
+  border: 1px solid #273f63;
+  border-radius: 12px;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  color: #8db8ff;
+}
+
+.demo small {
+  font-size: 11px;
+  color: #8297b5;
+}
+
+@media (max-width: 650px) {
+  .side {
+    display: none;
+  }
+
+  .mobilebrand {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font: 600 14px 'Space Grotesk';
+  }
+
+  .mobilebrand .logo {
+    width: 29px;
+    height: 29px;
+    border-radius: 9px;
+  }
+
+  header {
+    height: 58px;
+    justify-content: space-between;
+    padding: 0 14px;
+  }
+
+  .chat {
+    min-height: calc(100vh - 58px);
+    padding: 18px 13px 12px;
+  }
+
+  .welcome h1 {
+    font-size: 27px;
+  }
+
+  .welcome p {
+    font-size: 12px;
+    line-height: 1.5;
+  }
+
+  .cards {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+
+  .cards button {
+    padding: 11px 13px;
+  }
+
+  .cards small {
+    font-size: 10px;
+  }
+
+  .compose {
+    margin-top: 21px;
+  }
+
+  .compose textarea {
+    font-size: 13px;
+  }
+
+  .bottom small {
+    display: none;
+  }
+
+  .footnote {
+    font-size: 9px;
+  }
+
+  .ready {
+    font-size: 10px;
+  }
   }
