@@ -1,21 +1,88 @@
-import express from 'express';
-import OpenAI from 'openai';
-import path from 'node:path';
-import { fileURLToPath } from 'node:url';
-const app=express(); const PORT=Number(process.env.PORT||10000); const root=path.dirname(fileURLToPath(import.meta.url));
-app.use(express.json({limit:'100kb'}));
-app.get('/api/health',(_req,res)=>res.json({ok:true,service:'Animate AI'}));
-app.post('/api/chat',async(req,res)=>{try{
- if(!process.env.OPENAI_API_KEY)return res.status(503).json({error:'OpenAI key not configured on server.'});
- const message=req.body?.message; const history=Array.isArray(req.body?.history)?req.body.history.slice(-12):[];
- if(typeof message!=='string'||!message.trim())return res.status(400).json({error:'Message required.'});
- const input=history.filter(x=>x&&['user','assistant'].includes(x.role)&&typeof x.content==='string').map(x=>({role:x.role,content:x.content.slice(0,4000)}));
- input.push({role:'user',content:message.slice(0,4000)});
- const client=new OpenAI({apiKey:process.env.OPENAI_API_KEY});
- const result=await client.responses.create({model:process.env.OPENAI_MODEL||'gpt-4.1-mini',instructions:'You are Animate AI, a friendly creative assistant in an animation workspace. Help users brainstorm, write, explain, and craft animation prompts. Do not claim to generate animations unless a generation service is connected.',input});
- res.json({reply:result.output_text||'No response text returned.'});
- }catch(err){console.error('OpenAI error:',err?.message||err);res.status(500).json({error:'AI request failed. Check Render logs and OpenAI API billing/key settings.'});}});
-app.use(express.static(path.join(root,'dist')));
-app.get('*',(req,res)=>req.path.startsWith('/api/')?res.status(404).json({error:'API not found'}):res.sendFile(path.join(root,'dist','index.html')));
-app.listen(PORT,'0.0.0.0',()=>console.log(`Animate AI listening on ${PORT}`));
-  
+const express = require('express');
+const path = require('path');
+
+const app = express();
+app.use(express.json({ limit: '1mb' }));
+
+app.get('/api/health', (req, res) => {
+  res.json({ ok: true });
+});
+
+app.post('/api/chat', async (req, res) => {
+  try {
+    const apiKey = process.env.GROQ_API_KEY;
+
+    if (!apiKey) {
+      return res.status(500).json({ error: 'GROQ_API_KEY is missing in Render environment variables.' });
+    }
+
+    const { message, history = [] } = req.body || {};
+
+    if (typeof message !== 'string' || !message.trim()) {
+      return res.status(400).json({ error: 'Please enter a message.' });
+    }
+
+    const messages = [
+      {
+        role: 'system',
+        content: 'You are Animate AI, a helpful creative assistant specializing in animation, image motion, story ideas, and character design. Give clear, useful answers.'
+      },
+      ...history
+        .filter(item =>
+          item &&
+          ['user', 'assistant'].includes(item.role) &&
+          typeof item.content === 'string'
+        )
+        .map(item => ({
+          role: item.role,
+          content: item.content
+        })),
+      { role: 'user', content: message.trim() }
+    ];
+
+    const response = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+      method: 'POST',
+      headers: {
+        'Authorization': `Bearer ${apiKey}`,
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        model: 'llama-3.3-70b-versatile',
+        messages,
+        temperature: 0.7
+      })
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      console.error('Groq API error:', data);
+      return res.status(response.status).json({
+        error: data?.error?.message || 'The AI provider returned an error.'
+      });
+    }
+
+    const reply = data?.choices?.[0]?.message?.content;
+
+    if (!reply) {
+      return res.status(502).json({ error: 'The AI returned an empty response.' });
+    }
+
+    return res.json({ reply });
+  } catch (error) {
+    console.error('Chat server error:', error);
+    return res.status(500).json({ error: 'AI request failed. Please try again.' });
+  }
+});
+
+const distPath = path.join(__dirname, 'dist');
+app.use(express.static(distPath));
+
+app.get('*', (req, res) => {
+  res.sendFile(path.join(distPath, 'index.html'));
+});
+
+const port = process.env.PORT || 3000;
+app.listen(port, () => {
+  console.log(`Animate AI server running on port ${port}`);
+});
