@@ -26,9 +26,9 @@ function App() {
       const saved = localStorage.getItem('animate-ai-settings');
       return saved
         ? { ...defaultSettings, ...JSON.parse(saved) }
-        : defaultSettings;
+        : { ...defaultSettings };
     } catch {
-      return defaultSettings;
+      return { ...defaultSettings };
     }
   });
 
@@ -86,7 +86,10 @@ function App() {
       });
 
       const data = await r.json();
-      if (!r.ok) throw new Error(data.error || 'Request failed');
+
+      if (!r.ok) {
+        throw new Error(data.error || 'Request failed');
+      }
 
       const final = [
         ...next,
@@ -98,14 +101,21 @@ function App() {
       if (!active) {
         const id = Date.now();
         setActive(id);
+
         setHistory(prev => [
-          { id, title: text.slice(0, 34), messages: final },
+          {
+            id,
+            title: text.slice(0, 34),
+            messages: final
+          },
           ...prev
         ]);
       } else {
         setHistory(prev =>
           prev.map(c =>
-            c.id === active ? { ...c, messages: final } : c
+            c.id === active
+              ? { ...c, messages: final }
+              : c
           )
         );
       }
@@ -126,7 +136,10 @@ function App() {
   function Option({ label, value, current, onClick }) {
     return (
       <button
-        className={'setting-option ' + (current === value ? 'active-option' : '')}
+        className={
+          'setting-option ' +
+          (current === value ? 'active-option' : '')
+        }
         onClick={onClick}
       >
         {label}
@@ -140,11 +153,21 @@ function App() {
       <div className="settings-page">
         <div className="settings-heading">
           <div>
-            <span className="settings-eyebrow">PERSONALIZATION</span>
-            <h1>Customize your <em>experience</em></h1>
-            <p>Make Animate AI look and feel the way you want.</p>
+            <span className="settings-eyebrow">
+              PERSONALIZATION
+            </span>
+            <h1>
+              Customize your <em>experience</em>
+            </h1>
+            <p>
+              Make Animate AI look and feel the way you want.
+            </p>
           </div>
-          <button className="reset-settings" onClick={resetSettings}>
+
+          <button
+            className="reset-settings"
+            onClick={resetSettings}
+          >
             ↺ Reset
           </button>
         </div>
@@ -152,19 +175,35 @@ function App() {
         <div className="settings-section">
           <h2>Appearance theme</h2>
           <p>Choose the overall look of Animate AI.</p>
+
           <div className="setting-options">
-            <Option label="Black" value="black" current={settings.theme}
-              onClick={() => updateSetting('theme', 'black')} />
-            <Option label="Dark" value="dark" current={settings.theme}
-              onClick={() => updateSetting('theme', 'dark')} />
-            <Option label="Light" value="light" current={settings.theme}
-              onClick={() => updateSetting('theme', 'light')} />
+            <Option
+              label="Black"
+              value="black"
+              current={settings.theme}
+              onClick={() => updateSetting('theme', 'black')}
+            />
+            <Option
+              label="Dark"
+              value="dark"
+              current={settings.theme}
+              onClick={() => updateSetting('theme', 'dark')}
+            />
+            <Option
+              label="Light"
+              value="light"
+              current={settings.theme}
+              onClick={() => updateSetting('theme', 'light')}
+            />
           </div>
         </div>
 
         <div className="settings-section">
           <h2>Accent color</h2>
-          <p>Choose the color used for buttons, highlights and details.</p>
+          <p>
+            Choose the color used for buttons, highlights and details.
+          </p>
+
           <div className="color-options">
             {[
               ['Purple', 'purple', '#9865ff'],
@@ -175,7 +214,10 @@ function App() {
             ].map(([name, value, color]) => (
               <button
                 key={value}
-                className={'color-choice ' + (settings.accent === value ? 'chosen' : '')}
+                className={
+                  'color-choice ' +
+                  (settings.accent === value ? 'chosen' : '')
+                }
                 onClick={() => updateSetting('accent', value)}
               >
                 <i style={{ background: color }} />
@@ -189,47 +231,84 @@ function App() {
         <div className="settings-section">
           <h2>Chat appearance</h2>
           <p>Choose how your messages look.</p>
+
           <div className="setting-options">
-            <Option label="Rounded bubbles" value="rounded"
+            <Option
+              label="Rounded bubbles"
+              value="rounded"
               current={settings.bubbles}
-              onClick={() => updateSetting('bubbles', 'rounded')} />
-            <Option label="Square bubbles" value="square"
+              onClick={() => updateSetting('bubbles', 'rounded')}
+            />
+            <Option
+              label="Square bubbles"
+              value="square"
               current={settings.bubbles}
-              onClick={() => updateSetting('bubbles', 'square')} />
+              onClick={() => updateSetting('bubbles', 'square')}
+            />
           </div>
         </div>
 
         <div className="settings-section">
           <h2>Font size</h2>
           <p>Adjust the text size throughout the app.</p>
+
           <div className="setting-options">
-            <Option label="Small" value="small" current={settings.fontSize}
-              onClick={() => updateSetting('fontSize', 'small')} />
-            <Option label="Medium" value="medium" current={settings.fontSize}
-              onClick={() => updateSetting('fontSize', 'medium')} />
-            <Option label="Large" value="large" current={settings.fontSize}
-              onClick={() => updateSetting('fontSize', 'large')} />
+            <Option
+              label="Small"
+              value="small"
+              current={settings.fontSize}
+              onClick={() => updateSetting('fontSize', 'small')}
+            />
+            <Option
+              label="Medium"
+              value="medium"
+              current={settings.fontSize}
+              onClick={() => updateSetting('fontSize', 'medium')}
+            />
+            <Option
+              label="Large"
+              value="large"
+              current={settings.fontSize}
+              onClick={() => updateSetting('fontSize', 'large')}
+            />
           </div>
         </div>
 
         <div className="settings-section">
           <h2>Background style</h2>
-          <p>Choose the background style for your workspace.</p>
+          <p>Choose your workspace background.</p>
+
           <div className="setting-options">
-            <Option label="Solid" value="solid" current={settings.background}
-              onClick={() => updateSetting('background', 'solid')} />
-            <Option label="Subtle gradient" value="gradient"
+            <Option
+              label="Solid"
+              value="solid"
               current={settings.background}
-              onClick={() => updateSetting('background', 'gradient')} />
+              onClick={() => updateSetting('background', 'solid')}
+            />
+            <Option
+              label="Subtle gradient"
+              value="gradient"
+              current={settings.background}
+              onClick={() => updateSetting('background', 'gradient')}
+            />
           </div>
         </div>
 
         <div className="settings-footer">
           <span>✦ Animate AI</span>
-          <small>Your preferences are saved automatically.</small>
+          <small>
+            Your preferences are saved automatically.
+          </small>
         </div>
       </div>
     );
+  }
+
+  function toggleSettings() {
+    setPage(current =>
+      current === 'settings' ? 'chat' : 'settings'
+    );
+    setNotice('');
   }
 
   return (
@@ -238,7 +317,8 @@ function App() {
     >
       <aside className="side">
         <div className="brand">
-          <span className="logo">✦</span>Animate <b>AI</b>
+          <span className="logo">✦</span>
+          Animate <b>AI</b>
         </div>
 
         <button className="new" onClick={newChat}>
@@ -249,10 +329,13 @@ function App() {
 
         {tools.map(t => (
           <button
-            className={'tool ' + (tool === t[0] ? 'selected' : '')}
+            className={
+              'tool ' + (tool === t[0] ? 'selected' : '')
+            }
             onClick={() => {
               setTool(t[0]);
               setPage('chat');
+              setNotice('');
             }}
             key={t[0]}
           >
@@ -267,22 +350,28 @@ function App() {
         <label className="recent">RECENT</label>
 
         {history.map(h => (
-          <button className="hist" key={h.id} onClick={() => openChat(h)}>
+          <button
+            className="hist"
+            key={h.id}
+            onClick={() => openChat(h)}
+          >
             ◷　{h.title}
           </button>
         ))}
 
         {!history.length && (
-          <small className="empty">Your chats will appear here</small>
+          <small className="empty">
+            Your chats will appear here
+          </small>
         )}
 
         <div className="sidebar-bottom">
           <button
-            className={'settings-nav ' + (page === 'settings' ? 'selected' : '')}
-            onClick={() => {
-              setPage('settings');
-              setNotice('');
-            }}
+            className={
+              'settings-nav ' +
+              (page === 'settings' ? 'selected' : '')
+            }
+            onClick={toggleSettings}
           >
             ⚙　Settings
           </button>
@@ -301,19 +390,16 @@ function App() {
       <main>
         <header>
           <div className="mobilebrand">
-            <span className="logo">✦</span>Animate AI
+            <span className="logo">✦</span>
+            Animate AI
           </div>
 
-          <span className="ready"><i /> AI connected</span>
+          <span className="ready">
+            <i /> AI connected
+          </span>
 
-          <button className="help" onClick={() => {
-            if (page === 'settings') {
-              setPage('chat');
-            } else {
-              setNotice('Ask me for ideas, writing, animation prompts, explanations and more.');
-            }
-          }}>
-            {page === 'settings' ? 'Back to chat' : 'Help'}
+          <button className="help" onClick={toggleSettings}>
+            {page === 'settings' ? '← Chat' : '⚙ Settings'}
           </button>
         </header>
 
@@ -325,12 +411,19 @@ function App() {
               <div className="conversation">
                 {msgs.map((m, i) => (
                   <div
-                    className={m.role === 'user' ? 'bubble' : 'response'}
+                    className={
+                      m.role === 'user' ? 'bubble' : 'response'
+                    }
                     key={i}
                   >
-                    {m.role === 'assistant' && <span className="logo">✦</span>}
+                    {m.role === 'assistant' && (
+                      <span className="logo">✦</span>
+                    )}
+
                     <div>
-                      {m.role === 'assistant' && <b>Animate AI</b>}
+                      {m.role === 'assistant' && (
+                        <b>Animate AI</b>
+                      )}
                       {m.role === 'user' && <b>You</b>}
                       <p>{m.content}</p>
                     </div>
@@ -350,8 +443,15 @@ function App() {
             ) : (
               <div className="welcome">
                 <div className="biglogo">✦</div>
-                <h1>What will you <em>create</em> today?</h1>
-                <p>Your imagination is the only limit. Let's bring your ideas to life.</p>
+
+                <h1>
+                  What will you <em>create</em> today?
+                </h1>
+
+                <p>
+                  Your imagination is the only limit.
+                  Let's bring your ideas to life.
+                </p>
 
                 <div className="cards">
                   {tools.map(t => (
@@ -381,7 +481,10 @@ function App() {
             )}
 
             <div className="compose">
-              <div className="tooltag">✦　{tool}　⌄</div>
+              <div className="tooltag">
+                ✦　{tool}　⌄
+              </div>
+
               <textarea
                 value={p}
                 onChange={e => setP(e.target.value)}
@@ -393,17 +496,38 @@ function App() {
                 }}
                 placeholder="Message Animate AI…"
               />
+
               <div className="bottom">
-                <button className="add" onClick={() => setNotice('Uploads are not connected yet.')}>＋</button>
-                <small>Enter to send · Shift + Enter for new line</small>
-                <button className="send" disabled={busy} onClick={send}>↑</button>
+                <button
+                  className="add"
+                  onClick={() =>
+                    setNotice('Uploads are not connected yet.')
+                  }
+                >
+                  ＋
+                </button>
+
+                <small>
+                  Enter to send · Shift + Enter for new line
+                </small>
+
+                <button
+                  className="send"
+                  disabled={busy}
+                  onClick={send}
+                >
+                  ↑
+                </button>
               </div>
             </div>
 
-            {notice && <div className="notice">{notice}</div>}
+            {notice && (
+              <div className="notice">{notice}</div>
+            )}
 
             <small className="footnote">
-              Animate AI uses AI and may make mistakes. Do not share sensitive information.
+              Animate AI uses AI and may make mistakes.
+              Do not share sensitive information.
             </small>
           </section>
         )}
@@ -413,4 +537,4 @@ function App() {
 }
 
 createRoot(document.getElementById('root')).render(<App />);
-  
+                                         
