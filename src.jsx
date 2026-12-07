@@ -708,8 +708,7 @@ function App() {
             </div>
 
             {notice && (
-              <div className="notice">{notice}</div>
-            )              <div className="notice">{notice}</div>
+                            <div className="notice">{notice}</div>
             )}
           </section>
         )}
