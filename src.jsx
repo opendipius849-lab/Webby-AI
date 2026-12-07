@@ -709,8 +709,7 @@ function App() {
 
             {notice && (
               <div className="notice">{notice}</div>
-            )
-                            <div className="notice">{notice}</div>
+            )              <div className="notice">{notice}</div>
             )}
           </section>
         )}
@@ -733,4 +732,3 @@ function App() {
 }
 
 createRoot(document.getElementById('root')).render(<App />);
-            
