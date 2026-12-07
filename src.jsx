@@ -68,6 +68,7 @@ function App() {
     setP('');
     setNotice('');
     setPage('chat');
+    setTool('Animation');
   }
 
   async function send() {
@@ -184,6 +185,7 @@ function App() {
     setMsgs(c.messages);
     setNotice('');
     setPage('chat');
+    setTool('Animation');
   }
 
   function selectTool(name) {
@@ -195,6 +197,13 @@ function App() {
     } else {
       setPage('chat');
     }
+  }
+
+  function toggleSettings() {
+    setPage(current =>
+      current === 'settings' ? 'chat' : 'settings'
+    );
+    setNotice('');
   }
 
   function Option({ label, value, current, onClick }) {
@@ -481,13 +490,6 @@ function App() {
     );
   }
 
-  function toggleSettings() {
-    setPage(current =>
-      current === 'settings' ? 'chat' : 'settings'
-    );
-    setNotice('');
-  }
-
   return (
     <div className={`layout theme-${settings.theme} accent-${settings.accent} bubble-${settings.bubbles} font-${settings.fontSize} bg-${settings.background}`}>
       <aside className="side">
@@ -580,16 +582,13 @@ function App() {
             <i /> AI connected
           </span>
 
-          <button
-            className="help"
-            onClick={() => {
-              setPage(current =>
-                current === 'chat' ? 'settings' : 'chat'
-              );
-              setNotice('');
-            }}
-          >
-            {page === 'chat' ? '⚙ Settings' : '← Chat'}
+          <button className="help" onClick={() => {
+            setPage(current =>
+              current === 'settings' ? 'chat' : 'settings'
+            );
+            setNotice('');
+          }}>
+            {page === 'settings' ? '← Chat' : '⚙ Settings'}
           </button>
         </header>
 
@@ -710,6 +709,28 @@ function App() {
 
             {notice && (
               <div className="notice">{notice}</div>
+            )
+                            <div className="notice">{notice}</div>
             )}
+          </section>
+        )}
 
+        <footer style={{
+          textAlign: 'center',
+          padding: '12px',
+          fontSize: '11px',
+          letterSpacing: '1px',
+          color: 'var(--muted, #aaa)'
+        }}>
+          POWERED BY <span style={{
+            color: 'var(--accent, #9865ff)',
+            fontWeight: 'bold'
+          }}>PIUS TECH</span>
+        </footer>
+      </main>
+    </div>
+  );
+}
+
+createRoot(document.getElementById('root')).render(<App />);
             
