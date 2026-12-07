@@ -21,6 +21,10 @@ function App() {
   const [active, setActive] = React.useState(null);
   const [page, setPage] = React.useState('chat');
 
+  const [imagePrompt, setImagePrompt] = React.useState('');
+  const [imageBusy, setImageBusy] = React.useState(false);
+  const [generatedImage, setGeneratedImage] = React.useState('');
+
   const [settings, setSettings] = React.useState(() => {
     try {
       const saved = localStorage.getItem('animate-ai-settings');
@@ -45,7 +49,8 @@ function App() {
     ['Animation', '✦', 'Create animated scenes'],
     ['Image motion', '▧', 'Animate an image'],
     ['Story ideas', '✧', 'Brainstorm stories'],
-    ['Character design', '♙', 'Create characters']
+    ['Character design', '♙', 'Create characters'],
+    ['AI Image Generator', '🎨', 'Generate images with AI']
   ];
 
   function updateSetting(key, value) {
@@ -126,11 +131,70 @@ function App() {
     }
   }
 
+  async function generateImage() {
+    const prompt = imagePrompt.trim();
+
+    if (!prompt || imageBusy) return;
+
+    setImageBusy(true);
+    setNotice('');
+    setGeneratedImage('');
+
+    try {
+      const response = await fetch('/api/generate-image', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({ prompt })
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.error || 'Image generation failed.');
+      }
+
+      if (!data.image) {
+        throw new Error('The AI did not return an image.');
+      }
+
+      setGeneratedImage(data.image);
+      setNotice('Your image has been generated successfully!');
+    } catch (error) {
+      setNotice(error.message || 'Unable to generate image.');
+    } finally {
+      setImageBusy(false);
+    }
+  }
+
+  function downloadImage() {
+    if (!generatedImage) return;
+
+    const link = document.createElement('a');
+    link.href = generatedImage;
+    link.download = 'webby-ai-image.png';
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+  }
+
   function openChat(c) {
     setActive(c.id);
     setMsgs(c.messages);
     setNotice('');
     setPage('chat');
+  }
+
+  function selectTool(name) {
+    setTool(name);
+    setNotice('');
+
+    if (name === 'AI Image Generator') {
+      setPage('image');
+    } else {
+      setPage('chat');
+    }
   }
 
   function Option({ label, value, current, onClick }) {
@@ -160,7 +224,7 @@ function App() {
               Customize your <em>experience</em>
             </h1>
             <p>
-              Make Animate AI look and feel the way you want.
+              Make Webby AI look and feel the way you want.
             </p>
           </div>
 
@@ -174,35 +238,24 @@ function App() {
 
         <div className="settings-section">
           <h2>Appearance theme</h2>
-          <p>Choose the overall look of Animate AI.</p>
+          <p>Choose the overall look of Webby AI.</p>
 
           <div className="setting-options">
-            <Option
-              label="Black"
-              value="black"
+            <Option label="Black" value="black"
               current={settings.theme}
-              onClick={() => updateSetting('theme', 'black')}
-            />
-            <Option
-              label="Dark"
-              value="dark"
+              onClick={() => updateSetting('theme', 'black')} />
+            <Option label="Dark" value="dark"
               current={settings.theme}
-              onClick={() => updateSetting('theme', 'dark')}
-            />
-            <Option
-              label="Light"
-              value="light"
+              onClick={() => updateSetting('theme', 'dark')} />
+            <Option label="Light" value="light"
               current={settings.theme}
-              onClick={() => updateSetting('theme', 'light')}
-            />
+              onClick={() => updateSetting('theme', 'light')} />
           </div>
         </div>
 
         <div className="settings-section">
           <h2>Accent color</h2>
-          <p>
-            Choose the color used for buttons, highlights and details.
-          </p>
+          <p>Choose the color used for buttons, highlights and details.</p>
 
           <div className="color-options">
             {[
@@ -233,18 +286,12 @@ function App() {
           <p>Choose how your messages look.</p>
 
           <div className="setting-options">
-            <Option
-              label="Rounded bubbles"
-              value="rounded"
+            <Option label="Rounded bubbles" value="rounded"
               current={settings.bubbles}
-              onClick={() => updateSetting('bubbles', 'rounded')}
-            />
-            <Option
-              label="Square bubbles"
-              value="square"
+              onClick={() => updateSetting('bubbles', 'rounded')} />
+            <Option label="Square bubbles" value="square"
               current={settings.bubbles}
-              onClick={() => updateSetting('bubbles', 'square')}
-            />
+              onClick={() => updateSetting('bubbles', 'square')} />
           </div>
         </div>
 
@@ -253,24 +300,15 @@ function App() {
           <p>Adjust the text size throughout the app.</p>
 
           <div className="setting-options">
-            <Option
-              label="Small"
-              value="small"
+            <Option label="Small" value="small"
               current={settings.fontSize}
-              onClick={() => updateSetting('fontSize', 'small')}
-            />
-            <Option
-              label="Medium"
-              value="medium"
+              onClick={() => updateSetting('fontSize', 'small')} />
+            <Option label="Medium" value="medium"
               current={settings.fontSize}
-              onClick={() => updateSetting('fontSize', 'medium')}
-            />
-            <Option
-              label="Large"
-              value="large"
+              onClick={() => updateSetting('fontSize', 'medium')} />
+            <Option label="Large" value="large"
               current={settings.fontSize}
-              onClick={() => updateSetting('fontSize', 'large')}
-            />
+              onClick={() => updateSetting('fontSize', 'large')} />
           </div>
         </div>
 
@@ -279,28 +317,167 @@ function App() {
           <p>Choose your workspace background.</p>
 
           <div className="setting-options">
-            <Option
-              label="Solid"
-              value="solid"
+            <Option label="Solid" value="solid"
               current={settings.background}
-              onClick={() => updateSetting('background', 'solid')}
-            />
-            <Option
-              label="Subtle gradient"
-              value="gradient"
+              onClick={() => updateSetting('background', 'solid')} />
+            <Option label="Subtle gradient" value="gradient"
               current={settings.background}
-              onClick={() => updateSetting('background', 'gradient')}
-            />
+              onClick={() => updateSetting('background', 'gradient')} />
           </div>
         </div>
 
         <div className="settings-footer">
-          <span>✦ Animate AI</span>
-          <small>
-            Your preferences are saved automatically.
-          </small>
+          <span>✦ Webby AI</span>
+          <small>Your preferences are saved automatically.</small>
         </div>
       </div>
+    );
+  }
+
+  function ImageGeneratorPage() {
+    return (
+      <section style={{
+        width: '100%',
+        maxWidth: '850px',
+        margin: '35px auto',
+        padding: '20px',
+        boxSizing: 'border-box'
+      }}>
+        <div style={{ textAlign: 'center', marginBottom: '30px' }}>
+          <div style={{ fontSize: '48px' }}>🎨</div>
+          <h1 style={{ fontSize: '30px', margin: '12px 0' }}>
+            AI <em>Image Generator</em>
+          </h1>
+          <p style={{ opacity: 0.7 }}>
+            Turn your imagination into beautiful images.
+          </p>
+        </div>
+
+        <div style={{
+          padding: '22px',
+          borderRadius: '18px',
+          background: 'var(--panel, #171725)',
+          border: '1px solid var(--border, #333)',
+          width: '100%',
+          boxSizing: 'border-box'
+        }}>
+          <label style={{
+            display: 'block',
+            marginBottom: '12px',
+            fontWeight: 'bold'
+          }}>
+            Describe the image you want
+          </label>
+
+          <textarea
+            value={imagePrompt}
+            onChange={e => setImagePrompt(e.target.value)}
+            placeholder="Example: A futuristic city at sunset, cinematic lighting, beautiful reflections, ultra detailed..."
+            maxLength={1000}
+            rows={5}
+            style={{
+              width: '100%',
+              boxSizing: 'border-box',
+              padding: '15px',
+              borderRadius: '12px',
+              border: '1px solid var(--border, #444)',
+              background: 'var(--bg, #10101a)',
+              color: 'var(--text, white)',
+              fontSize: '15px',
+              resize: 'vertical'
+            }}
+          />
+
+          <div style={{
+            display: 'flex',
+            justifyContent: 'space-between',
+            margin: '9px 0 18px',
+            fontSize: '12px',
+            opacity: 0.65
+          }}>
+            <span>Be descriptive for better results.</span>
+            <span>{imagePrompt.length}/1000</span>
+          </div>
+
+          <button
+            onClick={generateImage}
+            disabled={imageBusy || !imagePrompt.trim()}
+            style={{
+              width: '100%',
+              padding: '15px',
+              border: 'none',
+              borderRadius: '12px',
+              background: 'var(--accent, #9865ff)',
+              color: 'white',
+              fontSize: '16px',
+              fontWeight: 'bold',
+              cursor: imageBusy ? 'wait' : 'pointer',
+              opacity: imageBusy || !imagePrompt.trim() ? 0.6 : 1
+            }}
+          >
+            {imageBusy ? '⏳ Creating your image...' : '✦ Generate Image'}
+          </button>
+        </div>
+
+        {imageBusy && (
+          <div style={{
+            textAlign: 'center',
+            padding: '35px',
+            opacity: 0.8
+          }}>
+            <div style={{ fontSize: '35px' }}>✨</div>
+            <p>Webby AI is bringing your imagination to life...</p>
+            <p>Image generation may take a little time.</p>
+          </div>
+        )}
+
+        {generatedImage && (
+          <div style={{
+            marginTop: '25px',
+            padding: '15px',
+            borderRadius: '18px',
+            background: 'var(--panel, #171725)',
+            border: '1px solid var(--border, #333)'
+          }}>
+            <h2>Your generated image</h2>
+
+            <img
+              src={generatedImage}
+              alt={imagePrompt}
+              style={{
+                display: 'block',
+                width: '100%',
+                height: 'auto',
+                borderRadius: '12px',
+                marginTop: '15px'
+              }}
+            />
+
+            <button
+              onClick={downloadImage}
+              style={{
+                width: '100%',
+                padding: '14px',
+                marginTop: '15px',
+                borderRadius: '10px',
+                border: '1px solid var(--border, #444)',
+                background: 'transparent',
+                color: 'var(--text, white)',
+                cursor: 'pointer',
+                fontWeight: 'bold'
+              }}
+            >
+              ↓ Download Image
+            </button>
+          </div>
+        )}
+
+        {notice && (
+          <div className="notice" style={{ marginTop: '18px' }}>
+            {notice}
+          </div>
+        )}
+      </section>
     );
   }
 
@@ -312,13 +489,11 @@ function App() {
   }
 
   return (
-    <div
-      className={`layout theme-${settings.theme} accent-${settings.accent} bubble-${settings.bubbles} font-${settings.fontSize} bg-${settings.background}`}
-    >
+    <div className={`layout theme-${settings.theme} accent-${settings.accent} bubble-${settings.bubbles} font-${settings.fontSize} bg-${settings.background}`}>
       <aside className="side">
         <div className="brand">
           <span className="logo">✦</span>
-          Animate <b>AI</b>
+          Webby <b>AI</b>
         </div>
 
         <button className="new" onClick={newChat}>
@@ -329,14 +504,8 @@ function App() {
 
         {tools.map(t => (
           <button
-            className={
-              'tool ' + (tool === t[0] ? 'selected' : '')
-            }
-            onClick={() => {
-              setTool(t[0]);
-              setPage('chat');
-              setNotice('');
-            }}
+            className={'tool ' + (tool === t[0] ? 'selected' : '')}
+            onClick={() => selectTool(t[0])}
             key={t[0]}
           >
             <span className="ti">{t[1]}</span>
@@ -379,10 +548,23 @@ function App() {
           <div className="profile">
             <i>A</i>
             <span>
-              <b>Animate workspace</b>
+              <b>Webby workspace</b>
               <small>AI assistant</small>
             </span>
             <span className="more">•••</span>
+          </div>
+
+          <div style={{
+            textAlign: 'center',
+            padding: '14px 5px 5px',
+            borderTop: '1px solid var(--border, #333)',
+            marginTop: '12px',
+            fontSize: '11px',
+            letterSpacing: '1px',
+            fontWeight: 'bold',
+            color: 'var(--muted, #aaa)'
+          }}>
+            POWERED BY <span style={{ color: 'var(--accent, #9865ff)' }}>PIUS TECH</span>
           </div>
         </div>
       </aside>
@@ -391,29 +573,37 @@ function App() {
         <header>
           <div className="mobilebrand">
             <span className="logo">✦</span>
-            Animate AI
+            Webby AI
           </div>
 
           <span className="ready">
             <i /> AI connected
           </span>
 
-          <button className="help" onClick={toggleSettings}>
-            {page === 'settings' ? '← Chat' : '⚙ Settings'}
+          <button
+            className="help"
+            onClick={() => {
+              setPage(current =>
+                current === 'chat' ? 'settings' : 'chat'
+              );
+              setNotice('');
+            }}
+          >
+            {page === 'chat' ? '⚙ Settings' : '← Chat'}
           </button>
         </header>
 
         {page === 'settings' ? (
           <SettingsPage />
+        ) : page === 'image' ? (
+          <ImageGeneratorPage />
         ) : (
           <section className="chat">
             {msgs.length ? (
               <div className="conversation">
                 {msgs.map((m, i) => (
                   <div
-                    className={
-                      m.role === 'user' ? 'bubble' : 'response'
-                    }
+                    className={m.role === 'user' ? 'bubble' : 'response'}
                     key={i}
                   >
                     {m.role === 'assistant' && (
@@ -421,9 +611,7 @@ function App() {
                     )}
 
                     <div>
-                      {m.role === 'assistant' && (
-                        <b>Animate AI</b>
-                      )}
+                      {m.role === 'assistant' && <b>Webby AI</b>}
                       {m.role === 'user' && <b>You</b>}
                       <p>{m.content}</p>
                     </div>
@@ -434,7 +622,7 @@ function App() {
                   <div className="response">
                     <span className="logo">✦</span>
                     <div>
-                      <b>Animate AI</b>
+                      <b>Webby AI</b>
                       <p>Thinking…</p>
                     </div>
                   </div>
@@ -458,14 +646,13 @@ function App() {
                     <button
                       key={t[0]}
                       onClick={() => {
-                        setTool(t[0]);
-                        setP(
-                          t[0] === 'Story ideas'
-                            ? 'Give me creative animation story ideas'
-                            : t[0] === 'Character design'
-                            ? 'Help me design a memorable animated character'
-                            : ''
-                        );
+                        selectTool(t[0]);
+
+                        if (t[0] === 'Story ideas') {
+                          setP('Give me creative animation story ideas');
+                        } else if (t[0] === 'Character design') {
+                          setP('Help me design a memorable animated character');
+                        }
                       }}
                     >
                       <span>{t[1]}</span>
@@ -494,7 +681,7 @@ function App() {
                     send();
                   }
                 }}
-                placeholder="Message Animate AI…"
+                placeholder="Message Webby AI…"
               />
 
               <div className="bottom">
@@ -525,16 +712,4 @@ function App() {
               <div className="notice">{notice}</div>
             )}
 
-            <small className="footnote">
-              Animate AI uses AI and may make mistakes.
-              Do not share sensitive information.
-            </small>
-          </section>
-        )}
-      </main>
-    </div>
-  );
-}
-
-createRoot(document.getElementById('root')).render(<App />);
-                                         
+            
